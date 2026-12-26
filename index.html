@@ -63,6 +63,27 @@
   #bar button.st{font-size:12px;padding:7px 12px}
   #msgInput{text-transform:none;letter-spacing:0;text-align:left;flex:1;min-width:140px;padding:8px 12px;font-size:14px}
   #bar #btnSend{font-size:14px;background:var(--accent)}
+  #launcher{position:absolute;inset:0;overflow:auto;padding:20px 22px 80px;background:radial-gradient(circle at 50% 0,#1d1230,#07050c 70%)}
+  #launcher h2{font-size:20px}
+  .lhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+  #launchClose{padding:6px 12px;font-size:14px}
+  #launcher .sub{color:var(--muted);font-size:13px;margin-bottom:10px;line-height:1.5}
+  #siteSearch{text-transform:none;letter-spacing:0;text-align:left;margin:4px 0 14px}
+  #tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+  .site{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:9px;text-align:center;padding:16px 8px 12px;min-height:112px;background:#191424;border:1px solid #2f2542;border-radius:16px;color:var(--text);overflow:hidden}
+  .site::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--c,var(--accent))}
+  .site:hover{border-color:var(--c,var(--accent));background:#211a30}
+  .site .lg{width:48px;height:48px;border-radius:12px;background:#ffffff14;display:flex;align-items:center;justify-content:center;font-size:26px;line-height:1;overflow:hidden}
+  .site .lg img{width:34px;height:34px;object-fit:contain}
+  .site b{font-size:13px;line-height:1.25}
+  .site.main{background:linear-gradient(135deg,#3a1226,#191424);border-color:var(--accent)}
+  #noMatch{display:none;margin-top:14px;font-size:13px;color:var(--muted)}
+  #drmNote{margin-top:16px;font-size:12px;color:var(--muted);line-height:1.6;background:#120e1b;border-radius:12px;padding:10px 12px}
+  #urlBox{display:none;position:absolute;inset:0;z-index:5;background:#000c;align-items:center;justify-content:center;padding:20px}
+  #urlBox .card{background:var(--card);padding:20px;border-radius:16px;width:min(440px,100%);display:grid;gap:12px}
+  #urlBox input{text-transform:none;letter-spacing:0;text-align:left}
+  #urlBox .row{display:flex;gap:8px}
+  #urlBox .row button{flex:1}
   @media(max-width:800px){#room{grid-template-columns:1fr;height:auto}#stage{aspect-ratio:16/9}#side{flex-direction:row;flex-wrap:wrap}.tile{width:48%}}
 </style>
 </head>
@@ -83,7 +104,20 @@
 <div id="room">
   <div id="stage">
     <video id="screen" autoplay playsinline></video>
-    <div id="placeholder"><b>Abhi koi screen share nahi ho rahi</b>"🖥️ Screen Share" dabao aur movie wala tab chuno</div>
+    <div id="placeholder"><b>Abhi koi screen share nahi ho rahi</b>Neeche red "🖥️ Screen / Movie Share" button dabao</div>
+    <div id="launcher" style="display:none">
+      <div class="lhead"><h2>🎬 Kya dekhna hai?</h2><button class="ghost" id="launchClose" title="Band karo">✕</button></div>
+      <div class="sub">Box dabao: site naye tab mein khulegi aur screen share ka picker aa jayega (uss site wala <b>Chrome Tab</b> chuno). Movie Night aur site ek hi window mein side-by-side dekhne ke liye Chrome ka <b>Split View</b> use karo: site wale tab par right-click → "Add tab to new split view".</div>
+      <input id="siteSearch" placeholder="🔍 Website dhundo (jaise netflix) ya seedha link daalo, phir Enter" autocomplete="off">
+      <div id="tiles"></div>
+      <div id="noMatch">Is naam ki koi site nahi mili. Enter dabao to ye link kholne ki koshish hogi, ya "Any other website" box use karo.</div>
+      <div id="drmNote">ℹ️ Login seedha us site par hota hai, is page par nahi. Netflix, Prime, JioHotstar jaisi paid sites mein DRM ki wajah se movie wala hissa black aa sakta hai. Aisa ho to koi doosri site ya "Screen / Movie Share" try karo.</div>
+    </div>
+    <div id="urlBox"><div class="card">
+      <b>Website ka link daalo</b>
+      <input id="urlInput" placeholder="https://..." autocomplete="off">
+      <div class="row"><button class="ghost" id="urlCancel">Cancel</button><button id="urlGo">Kholo + Share</button></div>
+    </div></div>
     <div id="overlay"></div>
     <div id="chatlog"></div>
     <div id="bar">
@@ -103,7 +137,7 @@
       <button class="ghost" id="btnMic">🎤 Mic</button>
       <button class="ghost" id="btnCam">📷 Cam</button>
       <button class="wide ghost" id="btnPip">🪟 Floating Camera Frame</button>
-      <button class="wide" id="btnShare">🖥️ Screen Share</button>
+      <button class="wide" id="btnShare">🖥️ Screen / Movie Share</button>
       <button class="ghost" id="btnFull">⛶ Fullscreen</button>
       <button class="ghost" id="btnLeave">Leave</button>
     </div>
@@ -199,7 +233,7 @@ function handleCamCall(call){
   watchIce(call, 'Call');
   call.on('stream', s => {
     $('remote').srcObject = s; remoteStream = s; connected(true);
-    if (pipWin && pipWin.document){ const pr = pipWin.document.getElementById('pr'); if (pr){ pr.srcObject = s; pr.play().catch(()=>{}); } }
+    if (pipWin && pipWin.document){ const pr = pipWin.document.getElementById('pr'); if (pr){ pr.muted = true; pr.srcObject = s; pr.play().catch(()=>{}); } }
     $('remote').play().catch(()=> log('Browser ne awaaz roki — "🔊 chalu karo" button dabao.'));
   });
   call.on('close', () => connected(false));
@@ -207,17 +241,18 @@ function handleCamCall(call){
 }
 function handleScreenCall(call){
   call.on('stream', s => {
-    $('screen').srcObject = s; $('placeholder').style.display='none';
+    $('screen').srcObject = s; $('placeholder').style.display='none'; $('launcher').style.display='none';
     $('screen').play().catch(()=> log('Movie ki awaaz ke liye "🔊 chalu karo" dabao.'));
   });
-  call.on('close', () => { $('screen').srcObject = null; $('placeholder').style.display='block'; });
+  call.on('close', () => { $('screen').srcObject = null; showIdle(); });
 }
 function connected(ok){
   $('conn').className = ok ? 'ok' : '';
   $('connText').textContent = ok ? 'Partner connected ✓' : 'Partner disconnect ho gaya';
 }
 
-function setPH(title, sub){ $('placeholder').innerHTML = '<b>' + title + '</b>' + sub; $('placeholder').style.display = 'block'; }
+function setPH(title, sub){ $('placeholder').innerHTML = '<b>' + title + '</b>' + sub; $('placeholder').style.display = 'block'; $('launcher').style.display = 'none'; }
+function showIdle(){ $('placeholder').innerHTML = '<b>Abhi koi screen share nahi ho rahi</b>Neeche red "🖥️ Screen / Movie Share" button dabao'; $('placeholder').style.display = 'block'; $('launcher').style.display = 'none'; }
 
 // ===== Chat + emoji reactions + stickers =====
 const EMOJIS = ['❤️','😂','😮','👏','🔥','😭','🥰','🍿'];
@@ -294,11 +329,22 @@ async function openPip(){
     const pe = d.getElementById('pe');
     EMOJIS.slice(0,6).forEach(e => { const b = d.createElement('button'); b.textContent = e; b.onclick = () => sendEmoji(e, false); pe.appendChild(b); });
     const pr = d.getElementById('pr'), pl = d.getElementById('pl');
+    // Floating window ke dono video MUTE (browser mute video ko hi apne aap chalne deta hai).
+    // Partner ki awaaz main tab ke video se aati rahegi (background tab mein bhi chalti hai).
+    pr.muted = true; pl.muted = true; pr.playsInline = true; pl.playsInline = true;
     pr.srcObject = remoteStream; pl.srcObject = camStream;
-    pr.play().catch(()=>{}); pl.play().catch(()=>{});
+    const kick = (v, nm) => v.play().catch(e => log('Floating frame: ' + nm + ' video play nahi hua (' + e.name + ')'));
+    kick(pr, 'partner'); kick(pl, 'aapka');
+    pr.onclick = () => kick(pr, 'partner'); // agar phir bhi ruka ho to video par click karo
+    const wd = setInterval(() => {
+      if (!pipWin || pipWin.closed) return clearInterval(wd);
+      if (remoteStream && pr.srcObject !== remoteStream) pr.srcObject = remoteStream;
+      if (pr.paused && pr.srcObject) pr.play().catch(()=>{});
+      if (pl.paused && pl.srcObject) pl.play().catch(()=>{});
+    }, 1500);
     d.getElementById('pm').onclick = e => { $('btnMic').click(); e.target.classList.toggle('off', $('btnMic').classList.contains('off')); };
     d.getElementById('pc').onclick = e => { $('btnCam').click(); e.target.classList.toggle('off', $('btnCam').classList.contains('off')); };
-    $('remote').muted = true; // awaaz ab PiP window se aayegi (double na ho)
+    $('remote').muted = false; $('remote').play().catch(()=>{}); // awaaz main tab se
     $('btnPip').textContent = '🪟 Floating Frame Band Karo';
     pipWin.addEventListener('pagehide', () => { pipWin = null; $('remote').muted = false; $('btnPip').textContent = '🪟 Floating Camera Frame'; });
     log('Floating frame khula ✓');
@@ -363,13 +409,14 @@ async function maskPip(raw){
   return out;
 }
 
-$('btnShare').onclick = async () => {
-  if (screenStream) return stopShare();
-  if (!remotePeerId) return alert('Pehle partner ka connect hona zaroori hai.');
+$('btnShare').onclick = () => screenStream ? stopShare() : openLauncher();
+async function startShare(tabHint){
+  if (screenStream) return;
+  if (!remotePeerId) return alert('Pehle partner ka connect hona zaroori hai ("Partner connected ✓" dikhne do).');
   if (!navigator.mediaDevices.getDisplayMedia) return alert('Screen share sirf laptop/desktop browser (Chrome/Edge) mein chalta hai.');
   try {
     screenStream = await navigator.mediaDevices.getDisplayMedia({
-      video:{frameRate:30}, audio:true,
+      video:Object.assign({frameRate:30}, tabHint ? {displaySurface:'browser'} : {}), audio:true,
       selfBrowserSurface:'exclude',   // ye movie-night tab picker mein nahi dikhega
       monitorTypeSurfaces:'include',  // Entire Screen wapas (floating frame ko neeche mask kar denge)
       systemAudio:'include', surfaceSwitching:'include', preferCurrentTab:false
@@ -388,17 +435,110 @@ $('btnShare').onclick = async () => {
   watchIce(screenCall, 'Screen');
   $('screen').srcObject = null; // apna preview nahi dikhate (warna aaina-loop banta hai)
   setPH('✅ Aap screen share kar rahe ho', 'Partner ko ab aapki movie dikh rahi hai.<br>Movie wale tab pe jao aur "🪟 Floating Camera Frame" kholo.');
+  { const fb = document.createElement('button'); fb.className = 'ghost'; fb.textContent = '🪟 Movie window aage lao'; fb.style.cssText = 'margin-top:14px;pointer-events:auto';
+    fb.onclick = () => { if (siteWin && !siteWin.closed) siteWin.focus(); else alert('Movie window nahi mili. Jis tab ko share kiya hai, use browser mein kholo.'); };
+    $('placeholder').appendChild(fb); }
   $('btnShare').textContent = '⏹ Share Band Karo'; $('btnShare').classList.add('off');
   screenStream.getVideoTracks()[0].onended = stopShare;
-};
+}
+
+// ===== Site launcher: red button -> boxes -> site naye tab mein -> share picker =====
+// (Netflix/Prime/Hotstar jaisi sites kisi doosre page ke andar chalne se mana karti hain, isliye ye
+//  normal tab mein khulti hain. Login/subscription normal chalte hain.)
+const SITES = [
+  {name:'Tubi',        host:'tubitv.com',      url:'https://tubitv.com/',          ic:'🆓', c:'#f5b301'},
+  {name:'Netflix',     host:'netflix.com',     url:'https://www.netflix.com/',     ic:'🍿', c:'#e50914'},
+  {name:'Prime Video', host:'primevideo.com',  url:'https://www.primevideo.com/',  ic:'📦', c:'#1a98ff'},
+  {name:'JioHotstar',  host:'hotstar.com',     url:'https://www.hotstar.com/',     ic:'⭐', c:'#7b5cff'},
+  {name:'YouTube',     host:'youtube.com',     url:'https://www.youtube.com/',     ic:'▶️', c:'#ff0000'},
+  {name:'SonyLIV',     host:'sonyliv.com',     url:'https://www.sonyliv.com/',     ic:'📺', c:'#3b82f6'},
+  {name:'ZEE5',        host:'zee5.com',        url:'https://www.zee5.com/',        ic:'🎭', c:'#8e44ad'},
+  {name:'Pluto TV',    host:'pluto.tv',        url:'https://pluto.tv/',            ic:'🛰️', c:'#f4d03f'},
+  {name:'Crunchyroll', host:'crunchyroll.com', url:'https://www.crunchyroll.com/', ic:'🍥', c:'#f47521'},
+  {name:'Apple TV+',   host:'tv.apple.com',    url:'https://tv.apple.com/',        ic:'🍎', c:'#9aa0a6'},
+  {name:'HBO Max',     host:'hbomax.com',      url:'https://www.hbomax.com/',      ic:'🎞️', c:'#5b3bd6'},
+  {name:'Disney+',     host:'disneyplus.com',  url:'https://www.disneyplus.com/',  ic:'🏰', c:'#1f6feb'},
+  {name:'MX Player',   host:'mxplayer.in',     url:'https://www.mxplayer.in/',     ic:'🎬', c:'#16a8e0'}
+];
+let siteWin = null;
+
+function launchSite(url, name){
+  if (!remotePeerId) return alert('Pehle partner ka connect hona zaroori hai ("Partner connected ✓" dikhne do).');
+  const w = window.open(url, 'mnSite');
+  if (!w) return alert('Popup block ho gaya. Address bar mein popup "Allow" karo aur box dobara dabao.');
+  try { w.opener = null; } catch(e){}
+  siteWin = w;
+  if (screenStream){ w.focus(); log(name + ' khul gaya. Share pehle se chal raha hai: browser ke "Sharing" bar se is tab par switch karo.'); return; }
+  log(name + ' khul gaya. Picker mein "Chrome Tab" → ' + name + ' wala tab chuno aur "Also share tab audio" tick karo.');
+  startShare(true);
+}
+
+function openLauncher(){
+  $('placeholder').style.display = 'none'; $('launcher').style.display = 'block';
+  $('siteSearch').value = ''; filterSites(); $('launcher').scrollTop = 0;
+  setTimeout(() => $('siteSearch').focus(), 50);
+}
+function filterSites(){
+  const q = $('siteSearch').value.trim().toLowerCase(); let n = 0;
+  document.querySelectorAll('#tiles .site').forEach(t => {
+    const ok = !q || t.dataset.always || t.dataset.key.includes(q);
+    t.style.display = ok ? '' : 'none';
+    if (ok && !t.dataset.always) n++;
+  });
+  $('noMatch').style.display = (q && !n) ? 'block' : 'none';
+}
+function openTyped(v){
+  v = (v || '').trim(); if (!v) return;
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = 'https://' + v;
+  let u; try { u = new URL(v); } catch(e){ return alert('Link sahi nahi hai.'); }
+  if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.')) return alert('Sahi website link daalo, jaise https://example.com');
+  closeUrlBox(); launchSite(u.href, u.hostname);
+}
+function openUrlBox(){ $('urlBox').style.display = 'flex'; $('urlInput').value = ''; setTimeout(() => $('urlInput').focus(), 50); }
+function closeUrlBox(){ $('urlBox').style.display = 'none'; }
+$('urlGo').onclick = () => openTyped($('urlInput').value);
+$('urlCancel').onclick = closeUrlBox;
+$('urlInput').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') openTyped($('urlInput').value); if (e.key === 'Escape') closeUrlBox(); });
+$('launchClose').onclick = showIdle;
+$('siteSearch').addEventListener('input', filterSites);
+$('siteSearch').addEventListener('keydown', e => {
+  e.stopPropagation();
+  if (e.key === 'Escape') return showIdle();
+  if (e.key !== 'Enter') return;
+  const first = [...document.querySelectorAll('#tiles .site')].find(t => t.style.display !== 'none' && !t.dataset.always);
+  if (first) first.click(); else openTyped($('siteSearch').value);
+});
+
+(function buildTiles(){
+  const box = $('tiles');
+  // Logo: main khud draw nahi karta; har site ka apna favicon browser load karta hai (na mile to emoji dikhta hai)
+  const mk = (o) => {
+    const b = document.createElement('button'); b.className = 'site' + (o.main ? ' main' : '');
+    b.style.setProperty('--c', o.c); b.dataset.key = (o.name + ' ' + (o.host || '')).toLowerCase();
+    if (o.always) b.dataset.always = '1';
+    const lg = document.createElement('span'); lg.className = 'lg';
+    if (o.host){
+      const im = new Image(); im.alt = ''; im.referrerPolicy = 'no-referrer';
+      im.onerror = () => { lg.textContent = o.ic; };
+      im.src = 'https://www.google.com/s2/favicons?domain=' + o.host + '&sz=128';
+      lg.appendChild(im);
+    } else lg.textContent = o.ic;
+    const n = document.createElement('b'); n.textContent = o.name;
+    b.append(lg, n); b.onclick = o.fn; box.appendChild(b);
+  };
+  mk({name:'Screen / Movie Share', ic:'🖥️', c:'#ff4d6d', main:true, always:true, fn:() => startShare(false)});
+  SITES.forEach(s => mk({name:s.name, host:s.host, ic:s.ic, c:s.c, fn:() => launchSite(s.url, s.name)}));
+  mk({name:'Any other website', ic:'➕', c:'#9a90b3', always:true, fn:openUrlBox});
+})();
+
 function stopShare(){
   if (maskStop){ maskStop(); maskStop = null; }
   if (screenStream) screenStream.getTracks().forEach(t => t.stop());
   if (screenCall) screenCall.close();
   screenStream = screenCall = null;
   $('screen').srcObject = null; $('screen').muted = false;
-  setPH('Abhi koi screen share nahi ho rahi', '"🖥️ Screen Share" dabao aur movie wala tab chuno');
-  $('btnShare').textContent = '🖥️ Screen Share'; $('btnShare').classList.remove('off');
+  showIdle();
+  $('btnShare').textContent = '🖥️ Screen / Movie Share'; $('btnShare').classList.remove('off');
 }
 
 function toggle(kind, btn, label){
