@@ -82,6 +82,21 @@
   #urlBox{display:none;position:absolute;inset:0;z-index:5;background:#000c;align-items:center;justify-content:center;padding:20px}
   #urlBox .card{background:var(--card);padding:20px;border-radius:16px;width:min(440px,100%);display:grid;gap:12px}
   #urlBox input{text-transform:none;letter-spacing:0;text-align:left}
+  #waitCover{display:none;position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 35%,#3a1d5c,#0e0b14 70%);color:#fff;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:30px;gap:14px}
+  #waitCover .pop{font-size:84px;animation:wcb 1.6s ease-in-out infinite}
+  #waitCover h1{font-size:clamp(26px,4vw,48px);margin:0}
+  #waitCover p{opacity:.8;font-size:clamp(14px,1.8vw,20px);margin:0;max-width:640px}
+  #waitCover button{position:absolute;top:14px;right:14px;opacity:.55;font-size:12px;padding:6px 10px}
+  @keyframes wcb{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-14px) scale(1.08)}}
+  #preBox{display:none;position:absolute;inset:0;z-index:6;background:#000d;align-items:center;justify-content:center;padding:20px}
+  #preBox .card{background:var(--card);padding:20px;border-radius:16px;width:min(460px,100%);display:grid;gap:12px}
+  #preBox label.opt{display:flex;gap:12px;align-items:flex-start;background:#ffffff0d;border-radius:12px;padding:12px;cursor:pointer;font-size:15px}
+  #preBox label.opt input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:#ff4d6d}
+  #preBox label.opt small{display:block;opacity:.7;font-size:12px;margin-top:3px;font-weight:400}
+  #preBox label.opt.dis{opacity:.45;pointer-events:none}
+  #preBox .row{display:flex;gap:8px}#preBox .row button{flex:1}
+  #preBox .note{font-size:12.5px;opacity:.8;line-height:1.5}
+  #preBox .hl{background:#ff4d6d22;border:1px solid #ff4d6d66;border-radius:10px;padding:10px;font-size:13px;line-height:1.5}
   #urlBox .row{display:flex;gap:8px}
   #urlBox .row button{flex:1}
   @media(max-width:800px){#room{grid-template-columns:1fr;height:auto}#stage{aspect-ratio:16/9}#side{flex-direction:row;flex-wrap:wrap}.tile{width:48%}}
@@ -101,13 +116,15 @@
   <div id="status"></div>
 </div>
 
+<div id="waitCover"><button class="ghost" id="waitHide" title="Ye parda hatao">✕ hatao</button><div class="pop">🍿</div><h1>Waiting for partner to share the streaming screen…</h1><p id="waitSub">Movie bas shuru hone wali hai. Thodi der mein screen yahan aa jayegi.</p></div>
+
 <div id="room">
   <div id="stage">
     <video id="screen" autoplay playsinline></video>
     <div id="placeholder"><b>Abhi koi screen share nahi ho rahi</b>Neeche red "🖥️ Screen / Movie Share" button dabao</div>
     <div id="launcher" style="display:none">
       <div class="lhead"><h2>🎬 Kya dekhna hai?</h2><button class="ghost" id="launchClose" title="Band karo">✕</button></div>
-      <div class="sub">Box dabao: site naye tab mein khulegi aur screen share ka picker aa jayega (uss site wala <b>Chrome Tab</b> chuno). Movie Night aur site ek hi window mein side-by-side dekhne ke liye Chrome ka <b>Split View</b> use karo: site wale tab par right-click → "Add tab to new split view".</div>
+      <div class="sub">Box dabao: pehle ek chhota panel aayega (Screen share, Audio, Floating frame ON/OFF). <b>OK</b> dabate hi site naye tab mein khulegi, aur sharing pehle se set hogi.</div>
       <input id="siteSearch" placeholder="🔍 Website dhundo (jaise netflix) ya seedha link daalo, phir Enter" autocomplete="off">
       <div id="tiles"></div>
       <div id="noMatch">Is naam ki koi site nahi mili. Enter dabao to ye link kholne ki koshish hogi, ya "Any other website" box use karo.</div>
@@ -117,6 +134,17 @@
       <b>Website ka link daalo</b>
       <input id="urlInput" placeholder="https://..." autocomplete="off">
       <div class="row"><button class="ghost" id="urlCancel">Cancel</button><button id="urlGo">Kholo + Share</button></div>
+    </div></div>
+    <div id="preBox"><div class="card">
+      <b id="preTitle" style="font-size:17px">Site kholne se pehle</b>
+      <div id="preOpts">
+        <label class="opt"><input type="checkbox" id="optShare" checked><span>🖥️ Screen share<small>Partner ko aapki movie dikhegi</small></span></label>
+        <label class="opt" id="optAudioRow" style="margin-top:8px"><input type="checkbox" id="optAudio" checked><span>🔊 Audio share<small>Movie ki awaaz partner tak jayegi</small></span></label>
+        <label class="opt" style="margin-top:8px"><input type="checkbox" id="optPip" checked><span>🪟 Floating camera frame<small>Partner ka video sabke upar tairta rahega (band karne ke liye uncheck ya uske ✕ se)</small></span></label>
+      </div>
+      <div class="note" id="preNote"></div>
+      <div class="hl" id="preNext" style="display:none"></div>
+      <div class="row"><button class="ghost" id="preCancel">Cancel</button><button id="preOk">OK, site kholo</button></div>
     </div></div>
     <div id="overlay"></div>
     <div id="chatlog"></div>
@@ -138,6 +166,7 @@
       <button class="ghost" id="btnCam">📷 Cam</button>
       <button class="wide ghost" id="btnPip">🪟 Floating Camera Frame</button>
       <button class="wide" id="btnShare">🖥️ Screen / Movie Share</button>
+    <button class="wide" id="btnShAud" style="display:none" onclick="toggleShareAudio()"></button>
       <button class="ghost" id="btnFull">⛶ Fullscreen</button>
       <button class="ghost" id="btnLeave">Leave</button>
     </div>
@@ -304,10 +333,24 @@ function addMsg(who, text){
 })();
 
 // ===== Floating camera frame (Picture-in-Picture) =====
-let remoteStream = null, pipWin = null, pipTimer = null, pipVideo = null;
+let remoteStream = null, pipWin = null, pipTimer = null, pipVideo = null, leaving = false;
+// User ne floating frame ✕ se band kiya to agli baar apne aap nahi khulega (button se phir chalu hoga)
+const autoPipOn = () => { try { return localStorage.getItem('mnAutoPip') !== '0'; } catch(e){ return true; } };
+const setAutoPip = on => { try { localStorage.setItem('mnAutoPip', on ? '1' : '0'); } catch(e){} };
+function autoPip(){
+  if (pipWin || !autoPipOn() || !window.documentPictureInPicture) return;
+  openPip(true).catch(e => log('Floating frame apne aap nahi khula (' + e.name + '). "🪟 Floating Camera Frame" button dabao.'));
+}
+// Chrome 120+: camera/mic chal raha ho to tab badalte hi floating window bina click ke khul sakti hai
+try {
+  navigator.mediaSession.setActionHandler('enterpictureinpicture', () => {
+    if (!pipWin && autoPipOn() && window.documentPictureInPicture) openPip(true).catch(()=>{});
+  });
+} catch(e){}
 
-async function openPip(){
-  if (pipWin){ try{ pipWin.close(); }catch(e){} return; }
+async function openPip(auto){
+  if (pipWin){ if (!auto){ setAutoPip(false); try{ pipWin.close(); }catch(e){} } return; }
+  if (!auto) setAutoPip(true);
   if (pipVideo && document.pictureInPictureElement){ document.exitPictureInPicture(); return; }
 
   if (window.documentPictureInPicture){
@@ -325,7 +368,7 @@ async function openPip(){
       @keyframes rise{0%{transform:translateY(0) scale(.5);opacity:0}10%{opacity:1}100%{transform:translateY(-300px) translateX(var(--dx,0px)) scale(1.2);opacity:0}}
       #pmsg{font-size:12px;min-height:16px;color:#ddd;text-align:center;word-break:break-word}#pe button{padding:4px;font-size:16px}
     </style>`);
-    d.body.innerHTML = '<video id="pr" autoplay playsinline></video><video id="pl" autoplay playsinline muted></video><div id="pmsg"></div><div class="bar" id="pe"></div><div class="bar"><button id="pm">🎤</button><button id="pc">📷</button></div><div id="po"></div>';
+    d.body.innerHTML = '<video id="pr" autoplay playsinline></video><video id="pl" autoplay playsinline muted></video><div id="pmsg"></div><div class="bar" id="pe"></div><div class="bar"><button id="pm">🎤</button><button id="pc">📷</button><button id="ps" style="display:none">🔊</button></div><div id="po"></div>';
     const pe = d.getElementById('pe');
     EMOJIS.slice(0,6).forEach(e => { const b = d.createElement('button'); b.textContent = e; b.onclick = () => sendEmoji(e, false); pe.appendChild(b); });
     const pr = d.getElementById('pr'), pl = d.getElementById('pl');
@@ -343,11 +386,12 @@ async function openPip(){
       if (pl.paused && pl.srcObject) pl.play().catch(()=>{});
     }, 1500);
     d.getElementById('pm').onclick = e => { $('btnMic').click(); e.target.classList.toggle('off', $('btnMic').classList.contains('off')); };
+    d.getElementById('ps').onclick = toggleShareAudio;
     d.getElementById('pc').onclick = e => { $('btnCam').click(); e.target.classList.toggle('off', $('btnCam').classList.contains('off')); };
     $('remote').muted = false; $('remote').play().catch(()=>{}); // awaaz main tab se
     $('btnPip').textContent = '🪟 Floating Frame Band Karo';
-    pipWin.addEventListener('pagehide', () => { pipWin = null; $('remote').muted = false; $('btnPip').textContent = '🪟 Floating Camera Frame'; });
-    log('Floating frame khula ✓');
+    pipWin.addEventListener('pagehide', () => { pipWin = null; if (!leaving && document.visibilityState === 'hidden') setAutoPip(false); $('remote').muted = false; $('btnPip').textContent = '🪟 Floating Camera Frame'; syncPipOpt(); });
+    log('Floating frame khula ✓'); refreshShareAudioBtn(); syncPipOpt();
     return;
   }
 
@@ -409,19 +453,25 @@ async function maskPip(raw){
   return out;
 }
 
-$('btnShare').onclick = () => screenStream ? stopShare() : openLauncher();
-async function startShare(tabHint){
+$('btnShare').onclick = () => { if (screenStream) return stopShare(); autoPip(); openLauncher(); };  // floating frame yahin khulta hai: is click ka 'activation' share picker se pehle free hai
+async function startShare(tabHint, opt){
+  opt = opt || {}; const wantAudio = opt.audio !== false;
   if (screenStream) return;
   if (!remotePeerId) return alert('Pehle partner ka connect hona zaroori hai ("Partner connected ✓" dikhne do).');
   if (!navigator.mediaDevices.getDisplayMedia) return alert('Screen share sirf laptop/desktop browser (Chrome/Edge) mein chalta hai.');
   try {
-    screenStream = await navigator.mediaDevices.getDisplayMedia({
-      video:Object.assign({frameRate:30}, tabHint ? {displaySurface:'browser'} : {}), audio:true,
+    screenStream = await navigator.mediaDevices.getDisplayMedia(opt.current ? {
+      // Pre-launch mode: picker mein sirf "ye tab" (Movie Night) dikhta hai, baad mein site tab par
+      // Chrome ke "Share this tab instead" button se share site wale tab par badal jata hai.
+      video:{frameRate:30, displaySurface:'browser'}, audio:wantAudio,
+      preferCurrentTab:true, surfaceSwitching:'include', systemAudio:'exclude'
+    } : {
+      video:Object.assign({frameRate:30}, tabHint ? {displaySurface:'browser'} : {}), audio:wantAudio,
       selfBrowserSurface:'exclude',   // ye movie-night tab picker mein nahi dikhega
       monitorTypeSurfaces:'include',  // Entire Screen wapas (floating frame ko neeche mask kar denge)
       systemAudio:'include', surfaceSwitching:'include', preferCurrentTab:false
     });
-  } catch(e){ return; }
+  } catch(e){ log('Share nahi hua (' + e.name + ')'); return false; }
   const surf = (screenStream.getVideoTracks()[0].getSettings() || {}).displaySurface;
   let sendStream = screenStream;
   if (surf === 'monitor') {
@@ -429,17 +479,48 @@ async function startShare(tabHint){
     try { sendStream = await maskPip(screenStream); log('Entire screen: floating frame partner se chhupa rahega ✓'); }
     catch(e){ log('Mask fail (raw screen bhej raha hoon): ' + e.message); }
   }
-  if (!screenStream.getAudioTracks().length)
+  if (opt.current){
+    // Abhi Movie Night tab hi share ho raha hai, usme partner ki apni awaaz hai: bhejoge to usko echo aayega.
+    // Isliye jab tak site tab par "Share this tab instead" na ho jaye, awaaz band rakhte hain.
+    screenStream.getAudioTracks().forEach(t => t.enabled = false);
+    shareAudioOn = false; refreshShareAudioBtn();
+    showWait(opt.name);
+  }
+  if (wantAudio && !opt.current && !screenStream.getAudioTracks().length)
     alert('Audio share nahi hua! Stop karke dobara share karo, "Chrome Tab" chuno aur neeche "Also share tab audio" tick karo.');
   screenCall = peer.call(remotePeerId, sendStream, {metadata:{type:'screen'}});
   watchIce(screenCall, 'Screen');
   $('screen').srcObject = null; // apna preview nahi dikhate (warna aaina-loop banta hai)
-  setPH('✅ Aap screen share kar rahe ho', 'Partner ko ab aapki movie dikh rahi hai.<br>Movie wale tab pe jao aur "🪟 Floating Camera Frame" kholo.');
-  { const fb = document.createElement('button'); fb.className = 'ghost'; fb.textContent = '🪟 Movie window aage lao'; fb.style.cssText = 'margin-top:14px;pointer-events:auto';
-    fb.onclick = () => { if (siteWin && !siteWin.closed) siteWin.focus(); else alert('Movie window nahi mili. Jis tab ko share kiya hai, use browser mein kholo.'); };
-    $('placeholder').appendChild(fb); }
+  setPH('✅ Aap screen share kar rahe ho', 'Partner ko ab aapki movie dikh rahi hai.<br>Ab site wale tab par jao. Floating camera frame mein partner dikhta rahega.');
   $('btnShare').textContent = '⏹ Share Band Karo'; $('btnShare').classList.add('off');
   screenStream.getVideoTracks()[0].onended = stopShare;
+  return true;
+}
+
+// Jab tak sharer site tab par "Share this tab instead" nahi karta, partner ko Movie Night ka andar-andar wala
+// double frame na dikhe: poore tab par ye 'waiting' parda lagate hain (capture mein bas yahi dikhta hai).
+function showWait(name){
+  $('waitSub').textContent = (name ? name + ' khul rahi hai. ' : '') + 'Movie bas shuru hone wali hai. Jaise hi partner screen share karega, yahan se movie chalne lagegi.';
+  $('waitCover').style.display = 'flex';
+}
+function hideWait(){ $('waitCover').style.display = 'none'; }
+$('waitHide').onclick = hideWait;
+
+// Movie ki awaaz partner ko bhejna chalu/band (pre-launch mode mein shuru mein band rehti hai)
+let shareAudioOn = true;
+function refreshShareAudioBtn(){
+  const has = screenStream && screenStream.getAudioTracks().length;
+  const b = $('btnShAud'); b.style.display = has ? '' : 'none';
+  b.textContent = shareAudioOn ? '🔊 Movie awaaz: ON' : '🔇 Movie awaaz: OFF (dabake ON karo)';
+  b.classList.toggle('off', !shareAudioOn);
+  try { const pb = pipWin && pipWin.document.getElementById('ps'); if (pb){ pb.textContent = shareAudioOn ? '🔊' : '🔇'; pb.classList.toggle('off', !shareAudioOn); pb.style.display = has ? '' : 'none'; } } catch(e){}
+}
+function toggleShareAudio(){
+  if (!screenStream) return;
+  shareAudioOn = !shareAudioOn;
+  screenStream.getAudioTracks().forEach(t => t.enabled = shareAudioOn);
+  refreshShareAudioBtn();
+  if (shareAudioOn) log('Movie ki awaaz ab partner ko ja rahi hai. (Pehle site tab par "Share this tab instead" kar lena, warna partner ko apni hi awaaz echo hogi.)');
 }
 
 // ===== Site launcher: red button -> boxes -> site naye tab mein -> share picker =====
@@ -459,20 +540,66 @@ const SITES = [
   {name:'HBO Max',     host:'hbomax.com',      url:'https://www.hbomax.com/',      ic:'🎞️', c:'#5b3bd6'},
   {name:'Disney+',     host:'disneyplus.com',  url:'https://www.disneyplus.com/',  ic:'🏰', c:'#1f6feb'},
   {name:'MX Player',   host:'mxplayer.in',     url:'https://www.mxplayer.in/',     ic:'🎬', c:'#16a8e0'}
-  {name:'NetMirror',   host:'net11.cc',        url:'https://net11.cc/home',        ic:'🎬', c:'#E50914'}
 ];
 let siteWin = null;
 
+// ===== Pre-launch panel: site box dabao -> options (share / audio / floating) -> OK -> site tab =====
+// Browser ka rule: ek click = ek hi "activation". Isliye:
+//   click 1 (site box)  -> floating frame khulta hai + ye panel
+//   click 2 (OK)        -> share permission (isi tab ka) aati hai
+//   click 3 (agar chahiye) -> "Ab site kholo" (Chrome kabhi kabhi OK wale click ke baad naya tab rok deta hai)
+let preUrl = '', preName = '';
+const syncPipOpt = () => { const c = $('optPip'); if (c) c.checked = !!pipWin; };
 function launchSite(url, name){
   if (!remotePeerId) return alert('Pehle partner ka connect hona zaroori hai ("Partner connected ✓" dikhne do).');
-  const w = window.open(url, 'mnSite');
-  if (!w) return alert('Popup block ho gaya. Address bar mein popup "Allow" karo aur box dobara dabao.');
-  try { w.opener = null; } catch(e){}
-  siteWin = w;
-  if (screenStream){ w.focus(); log(name + ' khul gaya. Share pehle se chal raha hai: browser ke "Sharing" bar se is tab par switch karo.'); return; }
-  log(name + ' khul gaya. Picker mein "Chrome Tab" → ' + name + ' wala tab chuno aur "Also share tab audio" tick karo.');
-  startShare(true);
+  preUrl = url; preName = name;
+  if (!pipWin && autoPipOn()) autoPip();            // is box-click ka activation floating frame ke liye
+  $('preTitle').textContent = name + ' kholne se pehle';
+  const live = !!screenStream;
+  $('optShare').checked = true; $('optAudio').checked = true;
+  $('optShare').disabled = live;
+  $('preNote').innerHTML = live
+    ? 'Share pehle se chal raha hai. OK dabane par site naye tab mein khulegi; wahan Chrome ke upar wale bar mein <b>"Share this tab instead"</b> dabao.'
+    : 'OK dabane par pehle Chrome puchega "is tab ko share karna hai?" (<b>Share</b> dabao). Phir <b>' + name + '</b> naye tab mein khulega. Wahan upar bar mein <b>"Share this tab instead"</b> ek baar dabao, bas.';
+  $('preNext').style.display = 'none'; $('preOk').style.display = ''; $('preOk').textContent = 'OK, site kholo'; $('preOk').onclick = okHandler;
+  syncOpts(); setTimeout(syncPipOpt, 400);
+  $('preBox').style.display = 'flex';
 }
+function syncOpts(){
+  const on = $('optShare').checked;
+  $('optAudioRow').classList.toggle('dis', !on);
+}
+function closePre(){ $('preBox').style.display = 'none'; }
+$('optShare').onchange = syncOpts;
+$('optPip').onchange = () => {
+  if ($('optPip').checked){ setAutoPip(true); if (!pipWin) openPip(true).catch(e => { log('Floating frame nahi khula (' + e.name + ')'); $('optPip').checked = false; }); }
+  else { setAutoPip(false); try { pipWin && pipWin.close(); } catch(e){} }
+};
+$('preCancel').onclick = closePre;
+$('preOk').onclick = async () => {
+  const url = preUrl, name = preName;
+  const share = $('optShare').checked && !screenStream, audio = $('optAudio').checked;
+  if (!share){                                        // share nahi chahiye / pehle se chal raha hai: seedha site kholo
+    window.open(url, '_blank'); closePre();
+    log(name + ' khul gaya.' + (screenStream ? ' Share badalne ke liye us tab par "Share this tab instead" dabao.' : ''));
+    return;
+  }
+  $('preOk').disabled = true;
+  const ok = await startShare(true, {current:true, audio, name});   // picker isi tab ke liye
+  $('preOk').disabled = false;
+  if (!ok){ $('preNext').style.display = 'block'; $('preNext').textContent = 'Share nahi hua. Dobara OK dabao, ya Cancel.'; return; }
+  const w = window.open(url, '_blank');               // kabhi chal jata hai, kabhi Chrome rok deta hai
+  if (w){ closePre(); }
+  else {
+    $('preNext').style.display = 'block';
+    $('preNext').innerHTML = '✅ Share chalu ho gaya. Ab neeche ka button dabao, ' + name + ' khul jayega.';
+    $('preOk').textContent = '➡️ Ab ' + name + ' kholo';
+    $('preOk').onclick = () => { window.open(url, '_blank'); closePre(); $('preOk').onclick = okHandler; };
+    return;
+  }
+  log(name + ' khul gaya. Ab us tab ke upar bar mein "Share this tab instead" dabao, phir floating frame ya yahan se "Movie awaaz" ON karo.');
+};
+const okHandler = $('preOk').onclick;
 
 function openLauncher(){
   $('placeholder').style.display = 'none'; $('launcher').style.display = 'block';
@@ -536,7 +663,7 @@ function stopShare(){
   if (maskStop){ maskStop(); maskStop = null; }
   if (screenStream) screenStream.getTracks().forEach(t => t.stop());
   if (screenCall) screenCall.close();
-  screenStream = screenCall = null;
+  screenStream = screenCall = null; shareAudioOn = true; $('btnShAud').style.display = 'none'; hideWait();
   $('screen').srcObject = null; $('screen').muted = false;
   showIdle();
   $('btnShare').textContent = '🖥️ Screen / Movie Share'; $('btnShare').classList.remove('off');
@@ -551,7 +678,7 @@ function toggle(kind, btn, label){
 $('btnMic').onclick = () => toggle('audio', $('btnMic'), '🎤 Mic');
 $('btnCam').onclick = () => toggle('video', $('btnCam'), '📷 Cam');
 $('btnFull').onclick = () => $('stage').requestFullscreen && $('stage').requestFullscreen();
-$('btnLeave').onclick = () => { stopShare(); if (camStream) camStream.getTracks().forEach(t=>t.stop()); if (peer) peer.destroy(); location.hash=''; location.reload(); };
+$('btnLeave').onclick = () => { leaving = true; stopShare(); if (camStream) camStream.getTracks().forEach(t=>t.stop()); if (peer) peer.destroy(); location.hash=''; location.reload(); };
 $('copyLink').onclick = e => { e.preventDefault(); navigator.clipboard.writeText(location.origin+location.pathname+'#'+roomCode); e.target.textContent='Copy ho gaya ✓'; };
 
 $('btnCreate').onclick = () => start(true, genCode());
