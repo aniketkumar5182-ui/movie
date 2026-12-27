@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Movie Wala | Watch Movies Together Online</title>
+<title>Movie Wala | Watch Together</title>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <meta name="description" content="Movie Wala lets you watch movies together online with friends or your long-distance partner. Create private rooms and enjoy movie nights together from anywhere."> <meta property="og:title" content="Movie Wala | Watch Movies Together">
 <meta property="og:description" content="Create a private room and enjoy movie nights together with your friends or long-distance partner.">
@@ -100,71 +100,370 @@
   #urlBox .row{display:flex;gap:8px}
   #urlBox .row button{flex:1}
   @media(max-width:800px){#room{grid-template-columns:1fr;height:auto}#stage{aspect-ratio:16/9}#side{flex-direction:row;flex-wrap:wrap}.tile{width:48%}}
+
+/* ===== Movie Wala visual refresh: presentation only ===== */
+:root{
+  color-scheme:dark;
+  --bg:#080912;--card:rgba(19,21,39,.82);--accent:#9b7bff;--text:#f6f4ff;--muted:#a7a5bd;--ok:#4adea4;
+  --line:rgba(190,178,255,.16);--glow:rgba(137,103,255,.25);--surface:#111426;
+}
+html{min-height:100%;background:var(--bg)}
+body{
+  position:relative;isolation:isolate;overflow-x:hidden;
+  background:radial-gradient(ellipse at 14% 4%,rgba(104,65,190,.25),transparent 34%),radial-gradient(ellipse at 88% 18%,rgba(30,111,160,.16),transparent 32%),linear-gradient(145deg,#080912 0%,#0d1020 48%,#090b16 100%);
+  color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  letter-spacing:.01em;
+}
+body::before,body::after{content:"";position:fixed;z-index:-1;width:38vw;height:38vw;min-width:280px;min-height:280px;border-radius:50%;filter:blur(90px);opacity:.13;pointer-events:none;animation:ambientDrift 22s ease-in-out infinite alternate}
+body::before{top:-18vw;left:-12vw;background:#815cff}body::after{right:-16vw;bottom:-22vw;background:#168db7;animation-delay:-9s}
+@keyframes ambientDrift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(7vw,5vw,0) scale(1.18)}}
+button,input{font-family:inherit}
+button{border:1px solid transparent;border-radius:13px;padding:12px 17px;background:linear-gradient(135deg,#9274ff,#6e55dc);color:#fff;font-weight:650;letter-spacing:.01em;box-shadow:0 7px 22px rgba(106,80,220,.2);transition:transform .22s ease,box-shadow .22s ease,filter .22s ease,border-color .22s ease}
+button:hover{filter:brightness(1.1);transform:translateY(-2px);box-shadow:0 10px 28px rgba(126,96,255,.28)}
+button:active{transform:translateY(0) scale(.985)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid #b9a8ff;outline-offset:3px}
+button.ghost{background:rgba(255,255,255,.055);border-color:var(--line);color:#eeebff;box-shadow:none;backdrop-filter:blur(12px)}
+button.ghost:hover{background:rgba(151,125,255,.14);border-color:rgba(173,151,255,.4)}
+button.off{background:linear-gradient(135deg,#a53e61,#742b4c);border-color:#d56b8c}
+input{background:rgba(7,10,22,.78);border:1px solid rgba(173,160,225,.22);border-radius:13px;color:#fff;transition:border-color .2s,box-shadow .2s}
+input:focus{border-color:#9b7bff;box-shadow:0 0 0 4px rgba(155,123,255,.12);outline:none}
+input::placeholder{color:#777991}
+#lobby{position:relative;width:min(460px,calc(100% - 32px));margin:clamp(48px,12vh,130px) auto;padding:clamp(26px,4vw,42px);border:1px solid var(--line);border-radius:26px;text-align:center;background:linear-gradient(145deg,rgba(27,28,51,.92),rgba(13,16,31,.91));box-shadow:0 28px 90px rgba(0,0,0,.42),0 0 70px rgba(111,81,225,.12);backdrop-filter:blur(22px);animation:riseIn .7s cubic-bezier(.2,.8,.2,1) both}
+#lobby::before{content:"";position:absolute;inset:0 18% auto;height:1px;background:linear-gradient(90deg,transparent,rgba(196,177,255,.8),transparent)}
+#lobby h1{font-size:clamp(30px,5vw,42px);font-weight:800;letter-spacing:-.045em;margin-bottom:10px;background:linear-gradient(100deg,#fff 20%,#c7b7ff 65%,#8ddcf5);-webkit-background-clip:text;background-clip:text;color:transparent}
+#lobby p{max-width:330px;margin:0 auto 28px;color:#aaa9c2;font-size:14px;line-height:1.7}
+#lobby .stack{gap:13px}#lobby .stack button{min-height:48px}#lobby .or{display:flex;align-items:center;gap:12px;justify-content:center;color:#777991;font-size:10px;font-weight:700;letter-spacing:.2em}#lobby .or::before,#lobby .or::after{content:"";height:1px;width:48px;background:var(--line)}
+#status{padding-top:5px;color:#b8acd9;line-height:1.5}
+#room{padding:clamp(10px,1.5vw,20px);gap:16px;min-height:100vh;height:100vh;grid-template-columns:minmax(0,1fr) minmax(260px,310px)}
+#stage{min-width:0;border:1px solid rgba(183,169,255,.16);border-radius:22px;background:#05060b;box-shadow:0 20px 65px rgba(0,0,0,.36);}
+#screen{border-radius:20px}
+#placeholder{max-width:520px;color:#a6a5bb;font-size:14px;line-height:1.7}
+#placeholder b{font-size:clamp(19px,2.3vw,26px);letter-spacing:-.025em;color:#f4f1ff}
+#side{gap:12px;padding:2px 2px 2px 0}
+.tile{border:1px solid var(--line);border-radius:17px;background:#101326;box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.tile span{left:10px;bottom:10px;padding:5px 10px;background:rgba(7,9,18,.72);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(10px);font-size:11px;font-weight:650;letter-spacing:.03em}
+#info{padding:15px 16px;border:1px solid var(--line);border-radius:16px;background:rgba(20,22,42,.78);color:#aaa9c2;line-height:1.8;backdrop-filter:blur(14px)}
+#info b{font-size:19px;letter-spacing:.18em;color:#fff}#copyLink{font-size:12px;font-weight:650;text-decoration:none}#copyLink:hover{text-decoration:underline}
+#log{min-height:36px;padding:10px 12px;border:1px solid rgba(183,169,255,.1);background:rgba(8,10,21,.72);border-radius:13px;color:#8f91ad;line-height:1.55}
+#controls{gap:9px}#controls button{min-height:42px;font-size:12px;padding:10px 11px;border-radius:12px}
+#controls #btnShare{background:linear-gradient(135deg,#9a79ff,#6c51db);border-color:rgba(209,194,255,.28)}
+#bar{gap:8px;padding:12px;background:linear-gradient(transparent,rgba(3,5,12,.94));opacity:.82}
+#stage:hover #bar,#bar:focus-within{opacity:1}
+#bar button{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.1);backdrop-filter:blur(12px);font-size:17px;padding:7px 11px}
+#bar button.st{font-size:11px}#bar #btnSend{background:#8264ee;border-color:#a58eff;font-size:13px}
+#msgInput{min-height:38px;background:rgba(12,14,28,.88);border-color:rgba(255,255,255,.15)}
+#launcher{padding:clamp(18px,3vw,34px);background:radial-gradient(ellipse at 50% 0,rgba(105,77,190,.27),transparent 42%),rgba(7,9,19,.97);backdrop-filter:blur(20px)}
+#launcher h2{font-size:clamp(21px,3vw,28px);font-weight:800;letter-spacing:-.035em}
+.lhead{margin-bottom:8px}#launchClose{border-radius:50%;width:38px;height:38px;padding:0;font-size:17px}
+#launcher .sub{max-width:740px;color:#aaa9c2;font-size:13px;line-height:1.7;margin:8px 0 18px}
+#siteSearch{max-width:620px;margin:4px 0 18px;min-height:44px}
+#tiles{grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:12px}
+.site{min-height:132px;padding:19px 10px 14px;gap:11px;border:1px solid rgba(177,163,235,.14);border-radius:18px;background:linear-gradient(145deg,rgba(28,30,53,.94),rgba(15,17,32,.96));box-shadow:0 8px 22px rgba(0,0,0,.18);transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease,background .22s ease}
+.site::before{height:3px;opacity:.85}.site:hover{transform:translateY(-4px);box-shadow:0 14px 32px rgba(0,0,0,.32),0 0 24px color-mix(in srgb,var(--c,var(--accent)) 22%,transparent);background:linear-gradient(145deg,rgba(39,39,70,.98),rgba(17,19,38,.98))}
+.site .lg{width:52px;height:52px;border:1px solid rgba(255,255,255,.09);border-radius:15px;background:rgba(255,255,255,.07);box-shadow:inset 0 1px rgba(255,255,255,.06)}
+.site .lg img{width:32px;height:32px}.site b{font-size:12px;font-weight:700;letter-spacing:.01em}
+.site.main{background:linear-gradient(145deg,rgba(102,74,190,.38),rgba(24,23,49,.96));border-color:rgba(165,139,255,.5)}
+#noMatch,#drmNote{max-width:760px;line-height:1.7}#drmNote{padding:14px 16px;border:1px solid var(--line);background:rgba(18,20,39,.8);border-radius:14px}
+#urlBox,#preBox{background:rgba(3,5,13,.76);backdrop-filter:blur(14px)}
+#urlBox .card,#preBox .card{width:min(480px,100%);padding:clamp(20px,4vw,28px);gap:15px;border:1px solid rgba(190,174,255,.22);border-radius:22px;background:linear-gradient(145deg,rgba(29,30,55,.98),rgba(13,16,31,.98));box-shadow:0 28px 90px rgba(0,0,0,.55),0 0 55px rgba(120,91,230,.15);animation:modalIn .24s ease-out both}
+#urlBox .card>b,#preTitle{font-size:19px!important;font-weight:750;letter-spacing:-.02em}
+#preBox label.opt{border:1px solid rgba(185,171,240,.13);background:rgba(255,255,255,.045);border-radius:14px;padding:13px 14px;transition:background .2s,border-color .2s}
+#preBox label.opt:hover{background:rgba(151,123,255,.09);border-color:rgba(175,151,255,.32)}
+#preBox label.opt small{color:#aaa9c2;line-height:1.5}#preBox label.opt input{accent-color:#9b7bff}
+#preBox .note{color:#b5b2ca;line-height:1.65}#preBox .hl{background:rgba(125,98,231,.12);border-color:rgba(164,139,255,.28);border-radius:13px}
+#preBox .row,#urlBox .row{gap:10px}#preBox .row button,#urlBox .row button{min-height:44px}
+#waitCover{background:radial-gradient(ellipse at 50% 35%,rgba(103,75,188,.38),transparent 45%),rgba(7,9,18,.98);backdrop-filter:blur(18px)}
+#waitCover .pop{filter:drop-shadow(0 12px 28px rgba(255,177,80,.2))}#waitCover p{color:#c0bdd3;line-height:1.7}
+#conn{box-shadow:0 0 0 4px rgba(224,160,48,.12)}#conn.ok{box-shadow:0 0 0 4px rgba(61,220,151,.12)}
+.msg{border:1px solid rgba(255,255,255,.1);background:rgba(9,11,23,.82);backdrop-filter:blur(10px)}
+@keyframes riseIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes modalIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:900px){#room{grid-template-columns:minmax(0,1fr) 250px;gap:11px}#controls button{font-size:11px}}
+@media(max-width:700px){#room{display:flex!important;flex-direction:column;height:auto;min-height:100vh;padding:10px}#stage{width:100%;aspect-ratio:16/9;min-height:260px;flex:none}#side{display:grid;grid-template-columns:1fr 1fr;overflow:visible}#info,#log,#controls{grid-column:1/-1}#controls{grid-template-columns:1fr 1fr}#controls .wide{grid-column:span 2}.tile{width:100%;min-width:0}#launcher{padding:17px 14px 78px}#tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.site{min-height:112px;padding:14px 6px 10px}.site .lg{width:43px;height:43px}.site .lg img{width:28px;height:28px}#bar{opacity:1;gap:6px}#bar button{padding:6px 8px}#msgInput{min-width:90px}}
+@media(max-width:420px){#tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#side{gap:9px}#controls button{padding:9px 7px;font-size:10px}#stage{min-height:220px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+
+/* ===== Movie Wala: cinematic empty-stage experience (CSS only) ===== */
+#stage{
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 50% 42%, rgba(105,79,190,.18), transparent 38%),
+    radial-gradient(ellipse at 15% 15%, rgba(46,118,180,.10), transparent 35%),
+    linear-gradient(145deg,#090b18 0%,#080a13 48%,#101025 100%);
+}
+#stage::before{
+  content:"";
+  position:absolute; inset:0; z-index:0; pointer-events:none;
+  opacity:.34;
+  background-image:
+    radial-gradient(circle at 18% 26%,rgba(183,160,255,.7) 0 1px,transparent 1.8px),
+    radial-gradient(circle at 78% 62%,rgba(115,174,255,.6) 0 1px,transparent 1.8px),
+    radial-gradient(circle at 62% 18%,rgba(255,255,255,.5) 0 1px,transparent 1.8px);
+  background-size:170px 170px,230px 230px,290px 290px;
+  animation:mwStarDrift 28s linear infinite;
+}
+#screen{position:relative;z-index:1}
+#placeholder{
+  z-index:2;
+  width:min( min(690px, calc(100% - 44px)), 690px);
+  min-height:330px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:34px clamp(20px,5vw,58px) 30px;
+  border:1px solid rgba(184,166,255,.23);
+  border-radius:28px;
+  background:
+    linear-gradient(145deg,rgba(29,31,58,.82),rgba(12,15,31,.88));
+  box-shadow:0 28px 90px rgba(0,0,0,.42),
+             inset 0 1px 0 rgba(255,255,255,.08),
+             0 0 70px rgba(124,95,230,.12);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  color:#b8bad2;
+  font-size:14px;
+  line-height:1.75;
+  overflow:hidden;
+  animation:mwEmptyEnter .75s cubic-bezier(.2,.8,.2,1) both;
+}
+#placeholder::before{
+  content:"🎬";
+  display:grid;
+  place-items:center;
+  width:100px;height:100px;
+  flex:none;
+  margin:0 auto 23px;
+  border-radius:30px;
+  font-size:43px;
+  background:linear-gradient(145deg,rgba(155,123,255,.22),rgba(73,118,190,.13));
+  border:1px solid rgba(194,177,255,.28);
+  box-shadow:0 0 0 12px rgba(145,119,255,.045),
+             0 0 0 26px rgba(145,119,255,.025),
+             0 14px 45px rgba(119,91,230,.18),
+             inset 0 1px 0 rgba(255,255,255,.13);
+  animation:mwClapperFloat 4.2s ease-in-out infinite;
+}
+#placeholder::after{
+  content:"●  PRIVATE WATCH ROOM     ·     READY WHEN YOU ARE";
+  display:block;
+  margin:23px auto 0;
+  padding:8px 13px;
+  border:1px solid rgba(155,123,255,.22);
+  border-radius:999px;
+  background:rgba(127,102,220,.09);
+  color:#c4b8ff;
+  font-size:10px;
+  font-weight:750;
+  letter-spacing:.14em;
+  line-height:1.4;
+  animation:mwStatusPulse 3s ease-in-out infinite;
+}
+#placeholder b{
+  display:block;
+  margin:0 0 9px;
+  color:#fff;
+  font-size:clamp(23px,3vw,34px);
+  font-weight:800;
+  letter-spacing:-.045em;
+  line-height:1.15;
+  text-shadow:0 4px 28px rgba(164,139,255,.18);
+}
+#placeholder{
+  text-wrap:balance;
+}
+#placeholder:not([style*="display: none"]){pointer-events:none}
+#bar{z-index:3}
+#launcher{z-index:4}
+#urlBox,#preBox{z-index:6}
+@keyframes mwClapperFloat{
+  0%,100%{transform:translateY(0) rotate(-2deg);filter:drop-shadow(0 0 10px rgba(151,122,255,.12))}
+  50%{transform:translateY(-9px) rotate(2deg);filter:drop-shadow(0 0 22px rgba(151,122,255,.32))}
+}
+@keyframes mwStatusPulse{
+  0%,100%{opacity:.72;box-shadow:0 0 0 rgba(151,122,255,0)}
+  50%{opacity:1;box-shadow:0 0 24px rgba(151,122,255,.12)}
+}
+@keyframes mwEmptyEnter{
+  from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(5px)}
+  to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@keyframes mwStarDrift{
+  from{background-position:0 0,0 0,0 0}
+  to{background-position:170px -170px,-230px 230px,290px -290px}
+}
+@media(max-width:700px){
+  #placeholder{
+    width:calc(100% - 28px);min-height:280px;
+    padding:27px 18px 24px;border-radius:22px;
+    font-size:13px;
+  }
+  #placeholder::before{width:78px;height:78px;border-radius:24px;font-size:34px;margin-bottom:19px}
+  #placeholder::after{font-size:8px;letter-spacing:.09em;margin-top:19px}
+  #placeholder b{font-size:24px}
+}
+@media(prefers-reduced-motion:reduce){
+  #stage::before,#placeholder,#placeholder::before,#placeholder::after{animation:none!important}
+}
+
+
+/* ===== Reaction controls: keep every reaction button visible and clickable ===== */
+#bar{
+  z-index:30 !important;
+  pointer-events:auto !important;
+  opacity:.92;
+  background:linear-gradient(180deg,transparent,rgba(4,6,15,.88) 38%);
+}
+#bar:hover,#bar:focus-within,#stage:hover #bar{opacity:1}
+#bar button,#bar input{
+  position:relative;
+  z-index:31;
+  pointer-events:auto !important;
+}
+#bar button{
+  cursor:pointer;
+  box-shadow:0 3px 14px rgba(0,0,0,.2);
+}
+#bar button:hover{
+  transform:translateY(-3px) scale(1.06);
+  background:rgba(151,123,255,.32);
+}
+#bar button.st{white-space:nowrap}
+#emojis{position:relative;z-index:32;display:contents}
+#placeholder{z-index:2}
+#screen{z-index:1}
+#overlay{z-index:5;pointer-events:none}
+
+
+/* ===== Chat composer interaction fix ===== */
+#stage{position:relative}
+#screen{position:relative;z-index:1;pointer-events:none}
+#placeholder{z-index:2;pointer-events:none}
+#overlay{z-index:4;pointer-events:none}
+#chatlog{z-index:6;pointer-events:none}
+#bar{
+  position:absolute!important;
+  left:0!important;right:0!important;bottom:0!important;
+  z-index:50!important;
+  display:flex!important;
+  align-items:center!important;
+  flex-wrap:wrap!important;
+  gap:8px!important;
+  min-height:64px;
+  padding:12px!important;
+  pointer-events:auto!important;
+  opacity:1!important;
+}
+#bar #emojis{display:contents!important;pointer-events:none}
+#bar input#msgInput{
+  display:block!important;
+  position:relative!important;
+  z-index:52!important;
+  flex:1 1 160px!important;
+  min-width:100px!important;
+  min-height:42px!important;
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+  user-select:text!important;
+  -webkit-user-select:text!important;
+}
+#bar button,#bar button#btnSend{
+  position:relative!important;
+  z-index:52!important;
+  pointer-events:auto!important;
+  flex:0 0 auto;
+}
+
+
+/* Chrome/macOS: provide an in-page exit control; never use the window close control. */
+#stageExitFull{
+  display:none;
+  position:absolute;
+  top:16px;left:16px;
+  z-index:1000;
+  padding:10px 15px;
+  border:1px solid rgba(255,255,255,.24);
+  border-radius:12px;
+  color:#fff;
+  background:rgba(12,14,28,.82);
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+  font:600 13px/1.2 inherit;
+  cursor:pointer;
+  box-shadow:0 8px 28px rgba(0,0,0,.3);
+}
+#stageExitFull:hover{background:rgba(105,82,190,.92)}
+#stage:fullscreen #stageExitFull,
+#stage:-webkit-full-screen #stageExitFull{display:block}
+
 </style>
 </head>
 <body>
 
 <div id="lobby">
   <h1>🎬 Movie Night</h1>
-  <p>Video call + screen share. Dono saath mein movie dekho.</p>
+  <p>Private video rooms and screen sharing. Enjoy movies together, wherever you are.</p>
   <div class="stack">
-    <button id="btnCreate">Naya Room Banao</button>
-    <div class="or">— ya —</div>
+    <button id="btnCreate">Create a Room</button>
+    <div class="or">OR</div>
     <input id="codeInput" maxlength="6" placeholder="ROOM CODE">
-    <button class="ghost" id="btnJoin">Room Join Karo</button>
+    <button class="ghost" id="btnJoin">Join a Room</button>
   </div>
   <div id="status"></div>
 </div>
 
-<div id="waitCover"><button class="ghost" id="waitHide" title="Ye parda hatao">✕ hatao</button><div class="pop">🍿</div><h1>Waiting for partner to share the streaming screen…</h1><p id="waitSub">Movie bas shuru hone wali hai. Thodi der mein screen yahan aa jayegi.</p></div>
+<div id="waitCover"><button class="ghost" id="waitHide" title="Dismiss waiting screen">✕ Close</button><div class="pop">🍿</div><h1>Waiting for partner to share the streaming screen…</h1><p id="waitSub">Your movie night is almost ready. The shared screen will appear here shortly.</p></div>
 
 <div id="room">
   <div id="stage">
+    <button id="stageExitFull" type="button" aria-label="Exit fullscreen">✕ Exit Fullscreen</button>
     <video id="screen" autoplay playsinline></video>
-    <div id="placeholder"><b>Abhi koi screen share nahi ho rahi</b>Neeche red "🖥️ Screen / Movie Share" button dabao</div>
+    <div id="placeholder"><b>Nothing is being shared yet</b>Select “Screen / Movie Share” below to get started.</div>
     <div id="launcher" style="display:none">
-      <div class="lhead"><h2>🎬 Kya dekhna hai?</h2><button class="ghost" id="launchClose" title="Band karo">✕</button></div>
-      <div class="sub">Box dabao: pehle ek chhota panel aayega (Screen share, Audio, Floating frame ON/OFF). <b>OK</b> dabate hi site naye tab mein khulegi, aur sharing pehle se set hogi.</div>
-      <input id="siteSearch" placeholder="🔍 Website dhundo (jaise netflix) ya seedha link daalo, phir Enter" autocomplete="off">
+      <div class="lhead"><h2>🎬 Choose what to watch</h2><button class="ghost" id="launchClose" title="Close launcher">✕</button></div>
+      <div class="sub">Choose a platform to review your sharing options. Select <b>Continue</b> to open it in a new tab.</div>
+      <input id="siteSearch" placeholder="🔍 Search platforms or enter a website URL, then press Enter" autocomplete="off">
       <div id="tiles"></div>
-      <div id="noMatch">Is naam ki koi site nahi mili. Enter dabao to ye link kholne ki koshish hogi, ya "Any other website" box use karo.</div>
-      <div id="drmNote">ℹ️ Login seedha us site par hota hai, is page par nahi. Netflix, Prime, JioHotstar jaisi paid sites mein DRM ki wajah se movie wala hissa black aa sakta hai. Aisa ho to koi doosri site ya "Screen / Movie Share" try karo.</div>
+      <div id="noMatch">No matching platform found. Press Enter to try the address, or choose “Any other website”.</div>
+      <div id="drmNote">ℹ️ Sign in directly on the selected platform. Some subscription services use DRM protection, which may prevent their video from appearing in a shared screen. Availability depends on the platform and browser.</div>
     </div>
     <div id="urlBox"><div class="card">
-      <b>Website ka link daalo</b>
+      <b>Enter a website URL</b>
       <input id="urlInput" placeholder="https://..." autocomplete="off">
-      <div class="row"><button class="ghost" id="urlCancel">Cancel</button><button id="urlGo">Kholo + Share</button></div>
+      <div class="row"><button class="ghost" id="urlCancel">Cancel</button><button id="urlGo">Open & Share</button></div>
     </div></div>
     <div id="preBox"><div class="card">
-      <b id="preTitle" style="font-size:17px">Site kholne se pehle</b>
+      <b id="preTitle" style="font-size:17px">Before opening this site</b>
       <div id="preOpts">
-        <label class="opt"><input type="checkbox" id="optShare" checked><span>🖥️ Screen share<small>Partner ko aapki movie dikhegi</small></span></label>
-        <label class="opt" id="optAudioRow" style="margin-top:8px"><input type="checkbox" id="optAudio" checked><span>🔊 Audio share<small>Movie ki awaaz partner tak jayegi</small></span></label>
-        <label class="opt" style="margin-top:8px"><input type="checkbox" id="optPip" checked><span>🪟 Floating camera frame<small>Partner ka video sabke upar tairta rahega (band karne ke liye uncheck ya uske ✕ se)</small></span></label>
+        <label class="opt"><input type="checkbox" id="optShare" checked><span>🖥️ Screen share<small>Your partner can see your shared screen</small></span></label>
+        <label class="opt" id="optAudioRow" style="margin-top:8px"><input type="checkbox" id="optAudio" checked><span>🔊 Audio share<small>Share the tab audio with your partner</small></span></label>
+        <label class="opt" style="margin-top:8px"><input type="checkbox" id="optPip" checked><span>🪟 Floating camera frame<small>Keep your partner’s camera in a floating window. You can close it at any time.</small></span></label>
       </div>
       <div class="note" id="preNote"></div>
       <div class="hl" id="preNext" style="display:none"></div>
-      <div class="row"><button class="ghost" id="preCancel">Cancel</button><button id="preOk">OK, site kholo</button></div>
+      <div class="row"><button class="ghost" id="preCancel">Cancel</button><button id="preOk">Continue</button></div>
     </div></div>
     <div id="overlay"></div>
     <div id="chatlog"></div>
     <div id="bar">
       <span id="emojis" style="display:contents"></span>
-      <input id="msgInput" maxlength="200" placeholder="Message likho... (Enter dabao)" autocomplete="off">
+      <input id="msgInput" maxlength="200" placeholder="Type a message… (press Enter)" autocomplete="off">
       <button id="btnSend">Send</button>
     </div>
   </div>
   <div id="side">
     <div class="tile"><video id="remote" autoplay playsinline></video><span>Partner</span></div>
-    <div class="tile"><video id="local" autoplay playsinline muted></video><span>Aap</span></div>
-    <div id="info"><span id="conn"></span><span id="connText">Partner ka wait...</span><br>Room code: <b id="codeShow"></b>
-      <br><a href="#" id="copyLink" style="color:var(--accent)">Link copy karo</a></div>
+    <div class="tile"><video id="local" autoplay playsinline muted></video><span>You</span></div>
+    <div id="info"><span id="conn"></span><span id="connText">Waiting for partner…</span><br>Room code: <b id="codeShow"></b>
+      <br><a href="#" id="copyLink" style="color:var(--accent)">Copy invite link</a></div>
     <div id="log"></div>
     <div id="controls">
-      <button class="wide ghost" id="btnPlay">🔊 Partner ki awaaz/video chalu karo</button>
+      <button class="wide ghost" id="btnPlay">🔊 Enable partner audio & video</button>
       <button class="ghost" id="btnMic">🎤 Mic</button>
       <button class="ghost" id="btnCam">📷 Cam</button>
-      <button class="wide ghost" id="btnPip">🪟 Floating Camera Frame</button>
+      <button class="wide ghost" id="btnPip">🪟 Floating Camera</button>
       <button class="wide" id="btnShare">🖥️ Screen / Movie Share</button>
     <button class="wide" id="btnShAud" style="display:none" onclick="toggleShareAudio()"></button>
       <button class="ghost" id="btnFull">⛶ Fullscreen</button>
@@ -200,33 +499,33 @@ function dummyStream(){
 
 async function getCam(){
   const tries = [
-    [{video:{width:640,height:480}, audio:{echoCancellation:true,noiseSuppression:true}}, 'Camera + mic mil gaye'],
-    [{audio:{echoCancellation:true,noiseSuppression:true}}, 'Sirf mic mila (camera nahi)'],
-    [{video:true}, 'Sirf camera mila (mic nahi)']
+    [{video:{width:640,height:480}, audio:{echoCancellation:true,noiseSuppression:true}}, 'Camera and microphone ready'],
+    [{audio:{echoCancellation:true,noiseSuppression:true}}, 'Microphone ready (camera unavailable)'],
+    [{video:true}, 'Camera ready (microphone unavailable)']
   ];
   for (const [c, msg] of tries){
     try { const s = await navigator.mediaDevices.getUserMedia(c); log('✓ ' + msg); return s; }
     catch(e){ log('✗ ' + (c.video?'video':'') + (c.audio?' audio':'') + ': ' + e.name); }
   }
-  log('⚠ Camera/mic dono nahi mile. Browser ke address bar mein 🔒 pe click karke Allow karo. Agar doosra tab/app camera use kar raha hai to use band karo.');
+  log('⚠ Camera and microphone access is unavailable. Select the lock icon in your browser address bar and allow access. Close other apps or tabs using your camera.');
   return dummyStream();
 }
 
 async function start(host, code){
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-    return setStatus('Ye page HTTPS (ya localhost) pe kholo, file:// ya http se camera nahi chalega.');
+    return setStatus('Open this page over HTTPS or localhost. Camera access is unavailable on file:// or unsecured HTTP pages.');
   }
   roomCode = code; isHost = host;
-  setStatus('Camera shuru ho raha hai...');
+  setStatus('Starting camera…');
   camStream = await getCam();
   $('local').srcObject = camStream;
-  setStatus('Connect ho rahe hain...');
+  setStatus('Connecting to the room…');
 
   peer = host ? new Peer(PREFIX + code, PEER_OPTS) : new Peer(PEER_OPTS);
   peer.on('error', e => {
     log('Peer error: ' + e.type);
-    if (e.type === 'unavailable-id') setStatus('Ye code already use mein hai, dobara try karo.');
-    else if (e.type === 'peer-unavailable') { setStatus('Room nahi mila. Code check karo, aur host room khula rakhe.'); }
+    if (e.type === 'unavailable-id') setStatus('This room code is already in use. Please create another room.');
+    else if (e.type === 'peer-unavailable') { setStatus('Room not found. Check the code and ask the host to keep the room open.'); }
     else setStatus('Error: ' + e.type);
   });
   peer.on('disconnected', () => { log('Server se disconnect, reconnect...'); peer.reconnect(); });
@@ -250,7 +549,7 @@ function watchIce(call, name){
   const pc = call.peerConnection; if (!pc) return setTimeout(()=>watchIce(call,name), 300);
   pc.oniceconnectionstatechange = () => {
     log(name + ' connection: ' + pc.iceConnectionState);
-    if (pc.iceConnectionState === 'failed') log('✗ Direct connection fail. Dono taraf internet check karo / VPN band karo.');
+    if (pc.iceConnectionState === 'failed') log('✗ Direct connection failed. Check both internet connections and try disabling VPN.');
   };
 }
 
@@ -263,7 +562,7 @@ function handleCamCall(call){
   call.on('stream', s => {
     $('remote').srcObject = s; remoteStream = s; connected(true);
     if (pipWin && pipWin.document){ const pr = pipWin.document.getElementById('pr'); if (pr){ pr.muted = true; pr.srcObject = s; pr.play().catch(()=>{}); } }
-    $('remote').play().catch(()=> log('Browser ne awaaz roki — "🔊 chalu karo" button dabao.'));
+    $('remote').play().catch(()=> log('The browser blocked audio. Select “Enable partner audio & video”.'));
   });
   call.on('close', () => connected(false));
   call.on('error', e => { log('Call error: ' + e); connected(false); });
@@ -271,21 +570,21 @@ function handleCamCall(call){
 function handleScreenCall(call){
   call.on('stream', s => {
     $('screen').srcObject = s; $('placeholder').style.display='none'; $('launcher').style.display='none';
-    $('screen').play().catch(()=> log('Movie ki awaaz ke liye "🔊 chalu karo" dabao.'));
+    $('screen').play().catch(()=> log('Select “Enable partner audio & video” to hear the movie.'));
   });
   call.on('close', () => { $('screen').srcObject = null; showIdle(); });
 }
 function connected(ok){
   $('conn').className = ok ? 'ok' : '';
-  $('connText').textContent = ok ? 'Partner connected ✓' : 'Partner disconnect ho gaya';
+  $('connText').textContent = ok ? 'Partner connected ✓' : 'Partner disconnected';
 }
 
 function setPH(title, sub){ $('placeholder').innerHTML = '<b>' + title + '</b>' + sub; $('placeholder').style.display = 'block'; $('launcher').style.display = 'none'; }
-function showIdle(){ $('placeholder').innerHTML = '<b>Abhi koi screen share nahi ho rahi</b>Neeche red "🖥️ Screen / Movie Share" button dabao'; $('placeholder').style.display = 'block'; $('launcher').style.display = 'none'; }
+function showIdle(){ $('placeholder').innerHTML = '<b>Nothing is being shared yet</b>Select “Screen / Movie Share” below to get started.'; $('placeholder').style.display = 'block'; $('launcher').style.display = 'none'; }
 
 // ===== Chat + emoji reactions + stickers =====
 const EMOJIS = ['❤️','😂','😮','👏','🔥','😭','🥰','🍿'];
-const STICKERS = ['Love you 💖','Hahaha 😂','Wow 😮','Pause karo ⏸️','Popcorn 🍿'];
+const STICKERS = ['Love you 💖','Haha 😂','Wow 😮','Please pause ⏸️','Popcorn 🍿'];
 let dataConn = null;
 
 function setupData(c){
@@ -298,11 +597,11 @@ function setupData(c){
   c.on('close', () => { if (dataConn === c) dataConn = null; });
   if (c.open) dataConn = c;
 }
-function sendData(o){ if (dataConn && dataConn.open) dataConn.send(o); else log('Chat abhi connect nahi hua, thoda ruko.'); }
+function sendData(o){ if (dataConn && dataConn.open) dataConn.send(o); else log('Chat is not connected yet. Please wait.'); }
 function sendEmoji(e, sticker){ floatEmoji(e, sticker); sendData({t:'emoji', e, sticker: !!sticker}); }
 function sendChat(){
   const v = $('msgInput').value.trim(); if (!v) return;
-  addMsg('Aap', v); sendData({t:'chat', text:v}); $('msgInput').value = '';
+  addMsg('You', v); sendData({t:'chat', text:v}); $('msgInput').value = '';
 }
 function spawn(container, text, sticker){
   const el = container.ownerDocument.createElement('div');
@@ -339,7 +638,7 @@ const autoPipOn = () => { try { return localStorage.getItem('mnAutoPip') !== '0'
 const setAutoPip = on => { try { localStorage.setItem('mnAutoPip', on ? '1' : '0'); } catch(e){} };
 function autoPip(){
   if (pipWin || !autoPipOn() || !window.documentPictureInPicture) return;
-  openPip(true).catch(e => log('Floating frame apne aap nahi khula (' + e.name + '). "🪟 Floating Camera Frame" button dabao.'));
+  openPip(true).catch(e => log('The floating window did not open automatically (' + e.name + '). "🪟 Floating Camera" button to open it.'));
 }
 // Chrome 120+: camera/mic chal raha ho to tab badalte hi floating window bina click ke khul sakti hai
 try {
@@ -389,9 +688,9 @@ async function openPip(auto){
     d.getElementById('ps').onclick = toggleShareAudio;
     d.getElementById('pc').onclick = e => { $('btnCam').click(); e.target.classList.toggle('off', $('btnCam').classList.contains('off')); };
     $('remote').muted = false; $('remote').play().catch(()=>{}); // awaaz main tab se
-    $('btnPip').textContent = '🪟 Floating Frame Band Karo';
-    pipWin.addEventListener('pagehide', () => { pipWin = null; if (!leaving && document.visibilityState === 'hidden') setAutoPip(false); $('remote').muted = false; $('btnPip').textContent = '🪟 Floating Camera Frame'; syncPipOpt(); });
-    log('Floating frame khula ✓'); refreshShareAudioBtn(); syncPipOpt();
+    $('btnPip').textContent = '🪟 Close Floating Camera';
+    pipWin.addEventListener('pagehide', () => { pipWin = null; if (!leaving && document.visibilityState === 'hidden') setAutoPip(false); $('remote').muted = false; $('btnPip').textContent = '🪟 Floating Camera'; syncPipOpt(); });
+    log('Floating camera window opened ✓'); refreshShareAudioBtn(); syncPipOpt();
     return;
   }
 
@@ -407,11 +706,11 @@ async function openPip(auto){
   pipVideo.srcObject = cv.captureStream(15);
   await pipVideo.play();
   await pipVideo.requestPictureInPicture();
-  $('btnPip').textContent = '🪟 Floating Frame Band Karo';
-  pipVideo.addEventListener('leavepictureinpicture', () => { clearInterval(pipTimer); pipVideo = null; $('btnPip').textContent = '🪟 Floating Camera Frame'; });
-  log('Floating frame (basic PiP) khula ✓');
+  $('btnPip').textContent = '🪟 Close Floating Camera';
+  pipVideo.addEventListener('leavepictureinpicture', () => { clearInterval(pipTimer); pipVideo = null; $('btnPip').textContent = '🪟 Floating Camera'; });
+  log('Floating camera window opened ✓');
 }
-$('btnPip').onclick = () => openPip().catch(e => { log('PiP error: ' + e.name); alert('Floating frame nahi khul paya. Chrome/Edge latest version use karo.'); });
+$('btnPip').onclick = () => openPip().catch(e => { log('PiP error: ' + e.name); alert('Unable to open the floating window. Please use the latest version of Chrome or Edge.'); });
 
 $('btnPlay').onclick = () => {
   ['remote','screen'].forEach(id => { const v = $(id); if (v.srcObject){ v.muted = (id==='screen' && screenStream) ? true : false; v.volume = 1; v.play().catch(e=>log(e.name)); } });
@@ -457,8 +756,8 @@ $('btnShare').onclick = () => { if (screenStream) return stopShare(); autoPip();
 async function startShare(tabHint, opt){
   opt = opt || {}; const wantAudio = opt.audio !== false;
   if (screenStream) return;
-  if (!remotePeerId) return alert('Pehle partner ka connect hona zaroori hai ("Partner connected ✓" dikhne do).');
-  if (!navigator.mediaDevices.getDisplayMedia) return alert('Screen share sirf laptop/desktop browser (Chrome/Edge) mein chalta hai.');
+  if (!remotePeerId) return alert('Your partner must join first. Wait until “Partner connected ✓” appears.');
+  if (!navigator.mediaDevices.getDisplayMedia) return alert('Screen sharing is supported in desktop browsers such as Chrome and Edge.');
   try {
     screenStream = await navigator.mediaDevices.getDisplayMedia(opt.current ? {
       // Pre-launch mode: picker mein sirf "ye tab" (Movie Night) dikhta hai, baad mein site tab par
@@ -471,7 +770,7 @@ async function startShare(tabHint, opt){
       monitorTypeSurfaces:'include',  // Entire Screen wapas (floating frame ko neeche mask kar denge)
       systemAudio:'include', surfaceSwitching:'include', preferCurrentTab:false
     });
-  } catch(e){ log('Share nahi hua (' + e.name + ')'); return false; }
+  } catch(e){ log('Screen sharing failed (' + e.name + ')'); return false; }
   const surf = (screenStream.getVideoTracks()[0].getSettings() || {}).displaySurface;
   let sendStream = screenStream;
   if (surf === 'monitor') {
@@ -487,12 +786,12 @@ async function startShare(tabHint, opt){
     showWait(opt.name);
   }
   if (wantAudio && !opt.current && !screenStream.getAudioTracks().length)
-    alert('Audio share nahi hua! Stop karke dobara share karo, "Chrome Tab" chuno aur neeche "Also share tab audio" tick karo.');
+    alert('Audio was not shared. Stop sharing, select “Chrome Tab”, and enable “Also share tab audio”.');
   screenCall = peer.call(remotePeerId, sendStream, {metadata:{type:'screen'}});
   watchIce(screenCall, 'Screen');
   $('screen').srcObject = null; // apna preview nahi dikhate (warna aaina-loop banta hai)
-  setPH('✅ Aap screen share kar rahe ho', 'Partner ko ab aapki movie dikh rahi hai.<br>Ab site wale tab par jao. Floating camera frame mein partner dikhta rahega.');
-  $('btnShare').textContent = '⏹ Share Band Karo'; $('btnShare').classList.add('off');
+  setPH('✅ You screen share kar rahe ho', 'Your partner can now see your shared screen.<br>Switch to the streaming tab. Your partner’s camera will remain in the floating window.');
+  $('btnShare').textContent = '⏹ Stop Sharing'; $('btnShare').classList.add('off');
   screenStream.getVideoTracks()[0].onended = stopShare;
   return true;
 }
@@ -500,7 +799,7 @@ async function startShare(tabHint, opt){
 // Jab tak sharer site tab par "Share this tab instead" nahi karta, partner ko Movie Night ka andar-andar wala
 // double frame na dikhe: poore tab par ye 'waiting' parda lagate hain (capture mein bas yahi dikhta hai).
 function showWait(name){
-  $('waitSub').textContent = (name ? name + ' khul rahi hai. ' : '') + 'Movie bas shuru hone wali hai. Jaise hi partner screen share karega, yahan se movie chalne lagegi.';
+  $('waitSub').textContent = (name ? name + ' is opening. ' : '') + 'Your movie night is almost ready. The shared screen will appear here as soon as your partner starts sharing.';
   $('waitCover').style.display = 'flex';
 }
 function hideWait(){ $('waitCover').style.display = 'none'; }
@@ -511,7 +810,7 @@ let shareAudioOn = true;
 function refreshShareAudioBtn(){
   const has = screenStream && screenStream.getAudioTracks().length;
   const b = $('btnShAud'); b.style.display = has ? '' : 'none';
-  b.textContent = shareAudioOn ? '🔊 Movie awaaz: ON' : '🔇 Movie awaaz: OFF (dabake ON karo)';
+  b.textContent = shareAudioOn ? '🔊 Movie Audio: ON' : '🔇 Movie Audio: OFF (click to enable)';
   b.classList.toggle('off', !shareAudioOn);
   try { const pb = pipWin && pipWin.document.getElementById('ps'); if (pb){ pb.textContent = shareAudioOn ? '🔊' : '🔇'; pb.classList.toggle('off', !shareAudioOn); pb.style.display = has ? '' : 'none'; } } catch(e){}
 }
@@ -520,7 +819,7 @@ function toggleShareAudio(){
   shareAudioOn = !shareAudioOn;
   screenStream.getAudioTracks().forEach(t => t.enabled = shareAudioOn);
   refreshShareAudioBtn();
-  if (shareAudioOn) log('Movie ki awaaz ab partner ko ja rahi hai. (Pehle site tab par "Share this tab instead" kar lena, warna partner ko apni hi awaaz echo hogi.)');
+  if (shareAudioOn) log('Movie audio is now being shared. First select “Share this tab instead” on the streaming tab to avoid audio echo.');
 }
 
 // ===== Site launcher: red button -> boxes -> site naye tab mein -> share picker =====
@@ -547,21 +846,21 @@ let siteWin = null;
 // Browser ka rule: ek click = ek hi "activation". Isliye:
 //   click 1 (site box)  -> floating frame khulta hai + ye panel
 //   click 2 (OK)        -> share permission (isi tab ka) aati hai
-//   click 3 (agar chahiye) -> "Ab site kholo" (Chrome kabhi kabhi OK wale click ke baad naya tab rok deta hai)
+//   click 3 (agar chahiye) -> "Ab site now" (Chrome kabhi kabhi OK wale click ke baad naya tab rok deta hai)
 let preUrl = '', preName = '';
 const syncPipOpt = () => { const c = $('optPip'); if (c) c.checked = !!pipWin; };
 function launchSite(url, name){
-  if (!remotePeerId) return alert('Pehle partner ka connect hona zaroori hai ("Partner connected ✓" dikhne do).');
+  if (!remotePeerId) return alert('Your partner must join first. Wait until “Partner connected ✓” appears.');
   preUrl = url; preName = name;
   if (!pipWin && autoPipOn()) autoPip();            // is box-click ka activation floating frame ke liye
-  $('preTitle').textContent = name + ' kholne se pehle';
+  $('preTitle').textContent = 'Before opening ' + name;
   const live = !!screenStream;
   $('optShare').checked = true; $('optAudio').checked = true;
   $('optShare').disabled = live;
   $('preNote').innerHTML = live
-    ? 'Share pehle se chal raha hai. OK dabane par site naye tab mein khulegi; wahan Chrome ke upar wale bar mein <b>"Share this tab instead"</b> dabao.'
-    : 'OK dabane par pehle Chrome puchega "is tab ko share karna hai?" (<b>Share</b> dabao). Phir <b>' + name + '</b> naye tab mein khulega. Wahan upar bar mein <b>"Share this tab instead"</b> ek baar dabao, bas.';
-  $('preNext').style.display = 'none'; $('preOk').style.display = ''; $('preOk').textContent = 'OK, site kholo'; $('preOk').onclick = okHandler;
+    ? 'Screen sharing is already active. Continue to open the platform in a new tab, then select <b>“Share this tab instead”</b> in Chrome.'
+    : 'Chrome will ask you to choose a tab to share. Select <b>Share</b>, then <b>' + name + '</b> will open in a new tab. Select <b>“Share this tab instead”</b> in the browser toolbar.';
+  $('preNext').style.display = 'none'; $('preOk').style.display = ''; $('preOk').textContent = 'Continue'; $('preOk').onclick = okHandler;
   syncOpts(); setTimeout(syncPipOpt, 400);
   $('preBox').style.display = 'flex';
 }
@@ -572,32 +871,32 @@ function syncOpts(){
 function closePre(){ $('preBox').style.display = 'none'; }
 $('optShare').onchange = syncOpts;
 $('optPip').onchange = () => {
-  if ($('optPip').checked){ setAutoPip(true); if (!pipWin) openPip(true).catch(e => { log('Floating frame nahi khula (' + e.name + ')'); $('optPip').checked = false; }); }
+  if ($('optPip').checked){ setAutoPip(true); if (!pipWin) openPip(true).catch(e => { log('The floating camera window could not open (' + e.name + ').'); $('optPip').checked = false; }); }
   else { setAutoPip(false); try { pipWin && pipWin.close(); } catch(e){} }
 };
 $('preCancel').onclick = closePre;
 $('preOk').onclick = async () => {
   const url = preUrl, name = preName;
   const share = $('optShare').checked && !screenStream, audio = $('optAudio').checked;
-  if (!share){                                        // share nahi chahiye / pehle se chal raha hai: seedha site kholo
+  if (!share){                                        // share nahi chahiye / pehle se chal raha hai: seedha site now
     window.open(url, '_blank'); closePre();
-    log(name + ' khul gaya.' + (screenStream ? ' Share badalne ke liye us tab par "Share this tab instead" dabao.' : ''));
+    log(name + ' opened.' + (screenStream ? ' Select “Share this tab instead” in that tab to switch the shared screen.' : ''));
     return;
   }
   $('preOk').disabled = true;
   const ok = await startShare(true, {current:true, audio, name});   // picker isi tab ke liye
   $('preOk').disabled = false;
-  if (!ok){ $('preNext').style.display = 'block'; $('preNext').textContent = 'Share nahi hua. Dobara OK dabao, ya Cancel.'; return; }
+  if (!ok){ $('preNext').style.display = 'block'; $('preNext').textContent = 'Sharing did not start. Try again or cancel.'; return; }
   const w = window.open(url, '_blank');               // kabhi chal jata hai, kabhi Chrome rok deta hai
   if (w){ closePre(); }
   else {
     $('preNext').style.display = 'block';
-    $('preNext').innerHTML = '✅ Share chalu ho gaya. Ab neeche ka button dabao, ' + name + ' khul jayega.';
-    $('preOk').textContent = '➡️ Ab ' + name + ' kholo';
+    $('preNext').innerHTML = '✅ Screen sharing is active. Select the button below to open ' + name + '.';
+    $('preOk').textContent = '➡️ Open ' + name + ' now';
     $('preOk').onclick = () => { window.open(url, '_blank'); closePre(); $('preOk').onclick = okHandler; };
     return;
   }
-  log(name + ' khul gaya. Ab us tab ke upar bar mein "Share this tab instead" dabao, phir floating frame ya yahan se "Movie awaaz" ON karo.');
+  log(name + ' opened. Select “Share this tab instead” in that tab, then enable movie audio if needed.');
 };
 const okHandler = $('preOk').onclick;
 
@@ -618,8 +917,8 @@ function filterSites(){
 function openTyped(v){
   v = (v || '').trim(); if (!v) return;
   if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = 'https://' + v;
-  let u; try { u = new URL(v); } catch(e){ return alert('Link sahi nahi hai.'); }
-  if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.')) return alert('Sahi website link daalo, jaise https://example.com');
+  let u; try { u = new URL(v); } catch(e){ return alert('Invalid URL.'); }
+  if (!/^https?:$/.test(u.protocol) || !u.hostname.includes('.')) return alert('Enter a valid website URL, such as https://example.com');
   closeUrlBox(); launchSite(u.href, u.hostname);
 }
 function openUrlBox(){ $('urlBox').style.display = 'flex'; $('urlInput').value = ''; setTimeout(() => $('urlInput').focus(), 50); }
@@ -671,21 +970,36 @@ function stopShare(){
 
 function toggle(kind, btn, label){
   const tracks = kind==='audio' ? camStream.getAudioTracks() : camStream.getVideoTracks();
-  if (!tracks.length) return log('Is device ka ' + kind + ' available nahi hai.');
+  if (!tracks.length) return log('This device has no available ' + kind + '.');
   const on = !tracks[0].enabled; tracks.forEach(t => t.enabled = on);
   btn.classList.toggle('off', !on); btn.textContent = (on?'':'🚫 ') + label;
 }
 $('btnMic').onclick = () => toggle('audio', $('btnMic'), '🎤 Mic');
 $('btnCam').onclick = () => toggle('video', $('btnCam'), '📷 Cam');
-$('btnFull').onclick = () => $('stage').requestFullscreen && $('stage').requestFullscreen();
+$('btnFull').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else if ($('stage').requestFullscreen) await $('stage').requestFullscreen();
+  } catch (e) { log('Fullscreen unavailable: ' + e.message); }
+};
+$('stageExitFull').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+  } catch (e) { log('Could not exit fullscreen: ' + e.message); }
+};
+document.addEventListener('fullscreenchange', () => {
+  const active = document.fullscreenElement === $('stage');
+  $('btnFull').textContent = active ? '⛶ Exit Fullscreen' : '⛶ Fullscreen';
+});
 $('btnLeave').onclick = () => { leaving = true; stopShare(); if (camStream) camStream.getTracks().forEach(t=>t.stop()); if (peer) peer.destroy(); location.hash=''; location.reload(); };
-$('copyLink').onclick = e => { e.preventDefault(); navigator.clipboard.writeText(location.origin+location.pathname+'#'+roomCode); e.target.textContent='Copy ho gaya ✓'; };
+$('copyLink').onclick = e => { e.preventDefault(); navigator.clipboard.writeText(location.origin+location.pathname+'#'+roomCode); e.target.textContent='Copied ✓'; };
 
 $('btnCreate').onclick = () => start(true, genCode());
 function genCode(){ const c='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; return Array.from({length:6},()=>c[Math.floor(Math.random()*c.length)]).join(''); }
 $('btnJoin').onclick = () => {
   const c = $('codeInput').value.trim().toUpperCase();
-  if (c.length < 4) return setStatus('Room code daalo.');
+  if (c.length < 4) return setStatus('Enter a room code.');
   start(false, c);
 };
 if (location.hash.length > 3) $('codeInput').value = location.hash.slice(1).toUpperCase();
